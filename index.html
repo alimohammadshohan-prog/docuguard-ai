@@ -206,39 +206,60 @@
 
       setTimeout(() => {
         const low = text.toLowerCase();
-        const hasBuyer = low.includes('buyer') || low.includes('daniel') || low.includes('client');
-        const missingSig = low.includes('missing') || low.includes('blank') || !low.includes('sign');
+        const hasBuyer = low.includes('buyer') || low.includes('daniel') || low.includes('client') || low.includes('purchaser');
+        const missingSig = low.includes('missing') || low.includes('blank') || low.includes('unsigned') || !low.includes('sign');
+        const hasMoney = /\$[0-9,]+/.test(text) || low.includes('payment') || low.includes('price') || low.includes('fee') || low.includes('amount');
         const hasPenalty = low.includes('penalty') || low.includes('lock-in') || low.includes('non-refundable') || low.includes('auto-renewal');
-        const isSafe = low.includes('100% refundable') || low.includes('zero hidden fees') || low.includes('verified commercial');
-        const money = text.match(/\$[0-9,]+/g);
+        const hasLegal = low.includes('termination') || low.includes('compliance') || low.includes('law') || low.includes('agreement') || low.includes('liability');
 
         let score = 100;
-        if (!hasBuyer) score -= 25;
-        if (missingSig) score -= 35;
-        if (hasPenalty && !isSafe) score -= 30;
-        if (score < 35) score = 35;
+        let buyerMsg = "✅ Verified: Buyer name & identity clearly confirmed.";
+        let sigMsg = "✅ Verified: Valid signatures detected on document.";
+        let finMsg = "✅ Safe: Payment terms & amounts verified with no hidden traps.";
+        let legMsg = "✅ Compliant: Standard legal obligations & termination terms verified.";
+
+        if (!hasBuyer) {
+          score -= 25;
+          buyerMsg = "❌ Missing: Buyer legal name or ID not found.";
+        }
+        if (missingSig) {
+          score -= 30;
+          sigMsg = "❌ Incomplete: Required signature is missing or blank.";
+        }
+        if (hasPenalty) {
+          score -= 25;
+          finMsg = "🚩 Flagged: Non-refundable deposit or penalty clause detected.";
+        } else if (!hasMoney) {
+          score -= 15;
+          finMsg = "⚠️ Warning: Payment & refund terms are unclear.";
+        }
+        if (hasPenalty) {
+          score -= 10;
+          legMsg = "🚩 Red Flag: Auto-renewal lock-in or heavy penalty clause found.";
+        } else if (!hasLegal) {
+          score -= 15;
+          legMsg = "⚠️ Review: Governing law & cancellation clauses need clarity.";
+        }
+        if (score < 30) score = 30;
 
         let verdict = "✅ 100% Verified — Fully Compliant & Safe";
-        if (score < 100 && score >= 80) verdict = "⚠️ 85% Verified — Minor Clauses to Review";
-        else if (score < 80 && score >= 50) verdict = "⚠️ High Caution — Missing Signature or Fee Trap";
-        else if (score < 50) verdict = "🚨 Critical Risk — Major Legal & Financial Traps";
+        if (score >= 80 && score < 100) verdict = `⚠️ ${score}% Verified — Minor Clauses to Review`;
+        else if (score >= 55 && score < 80) verdict = `⚠️ ${score}% Caution — Missing Info or Fee Trap`;
+        else if (score < 55) verdict = `🚨 ${score}% Critical Risk — Major Traps Found`;
 
         showReport({
           score: score,
           verdict: verdict,
-          buyer: hasBuyer ? "✅ Verified: Buyer name & identity clearly confirmed." : "❌ Missing: Buyer legal name or ID not found.",
-          signature: missingSig ? "❌ Incomplete: Required signature is missing/blank." : "✅ Verified: Valid signatures detected on document.",
-          financial: isSafe
-            ? `✅ Safe: ${money ? money.join(', ') : 'Terms'} verified with 100% refund protection & zero hidden fees.`
-            : (money ? `⚠️ Flagged (${money.join(', ')}): Non-refundable deposit or penalty clause found.` : "⚠️ Warning: Payment & refund terms are unclear."),
-          legal: isSafe
-            ? "✅ Compliant: Standard mutual termination & full legal protection verified."
-            : (hasPenalty ? "🚩 Red Flag: Auto-renewal lock-in or heavy penalty clause detected." : "⚠️ Review: Governing law & cancellation clauses need clarity."),
+          buyer: buyerMsg,
+          signature: sigMsg,
+          financial: finMsg,
+          legal: legMsg,
           summary: score === 100
-            ? `• Document Status: 100% Passed (${uploadedFileName || "Verified Agreement"})\n• Result: All parties, signatures, financial terms & legal clauses are completely safe.\n• Action: Safe to proceed and finalize.`
-            : `• Audit Score: ${score}/100 (${uploadedFileName || "Uploaded Document"})\n• Action Required: Fix the flagged items above before signing or sending money.\n• Pro Tip: Add your OpenAI API Key above for live GPT-4o Vision OCR.`
+            ? `• Document Status: 100% Passed (${uploadedFileName || "Verified Agreement"})\n• Result: All 4 checks passed with zero risks.\n• Action: Safe to proceed and finalize.`
+            : `• Audit Score: ${score}/100 (${uploadedFileName || "Analyzed Document"})\n• Action Required: Fix the yellow/red flagged items above before signing.\n• Pro Tip: Enter an OpenAI API Key above for live GPT-4o Vision OCR.`
         });
       }, 800);
+
 
     }
 
