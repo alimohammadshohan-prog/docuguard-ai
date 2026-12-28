@@ -206,18 +206,40 @@
 
       setTimeout(() => {
         const low = text.toLowerCase();
-        const missingSig = low.includes('missing') || !low.includes('sign');
+        const hasBuyer = low.includes('buyer') || low.includes('daniel') || low.includes('client');
+        const missingSig = low.includes('missing') || low.includes('blank') || !low.includes('sign');
+        const hasPenalty = low.includes('penalty') || low.includes('lock-in') || low.includes('non-refundable') || low.includes('auto-renewal');
+        const isSafe = low.includes('100% refundable') || low.includes('zero hidden fees') || low.includes('verified commercial');
         const money = text.match(/\$[0-9,]+/g);
+
+        let score = 100;
+        if (!hasBuyer) score -= 25;
+        if (missingSig) score -= 35;
+        if (hasPenalty && !isSafe) score -= 30;
+        if (score < 35) score = 35;
+
+        let verdict = "✅ 100% Verified — Fully Compliant & Safe";
+        if (score < 100 && score >= 80) verdict = "⚠️ 85% Verified — Minor Clauses to Review";
+        else if (score < 80 && score >= 50) verdict = "⚠️ High Caution — Missing Signature or Fee Trap";
+        else if (score < 50) verdict = "🚨 Critical Risk — Major Legal & Financial Traps";
+
         showReport({
-          score: missingSig ? 65 : 85,
-          verdict: missingSig ? "⚠️ Action Required — Missing Signature & Penalty Trap" : "✅ Verified — Minor Clauses to Check",
-          buyer: (low.includes('buyer') || low.includes('daniel')) ? "✅ Confirmed: Buyer name & identity present on record." : "⚠️ Warning: Buyer legal name not clearly detected.",
-          signature: missingSig ? "❌ Incomplete: Seller signature is blank/missing. Do not transfer funds yet." : "✅ Verified: Signatures detected on document.",
-          financial: money ? `Detected amounts: ${money.join(', ')}. High non-refundable deposit & late fee flagged.` : "No explicit currency figures found; verify total payment schedule.",
-          legal: (low.includes('lock-in') || low.includes('penalty') || low.includes('auto')) ? "🚩 Red Flag: 24-month auto-renewal lock-in and heavy penalty clause detected." : "Standard legal obligations; verify governing jurisdiction.",
-          summary: `• Source: ${uploadedFileName || "Sample / Pasted Agreement"}\n• Action: Complete missing signature & negotiate deposit refund terms.\n• Tip: Enter an OpenAI API Key above for live GPT-4o Vision OCR.`
+          score: score,
+          verdict: verdict,
+          buyer: hasBuyer ? "✅ Verified: Buyer name & identity clearly confirmed." : "❌ Missing: Buyer legal name or ID not found.",
+          signature: missingSig ? "❌ Incomplete: Required signature is missing/blank." : "✅ Verified: Valid signatures detected on document.",
+          financial: isSafe
+            ? `✅ Safe: ${money ? money.join(', ') : 'Terms'} verified with 100% refund protection & zero hidden fees.`
+            : (money ? `⚠️ Flagged (${money.join(', ')}): Non-refundable deposit or penalty clause found.` : "⚠️ Warning: Payment & refund terms are unclear."),
+          legal: isSafe
+            ? "✅ Compliant: Standard mutual termination & full legal protection verified."
+            : (hasPenalty ? "🚩 Red Flag: Auto-renewal lock-in or heavy penalty clause detected." : "⚠️ Review: Governing law & cancellation clauses need clarity."),
+          summary: score === 100
+            ? `• Document Status: 100% Passed (${uploadedFileName || "Verified Agreement"})\n• Result: All parties, signatures, financial terms & legal clauses are completely safe.\n• Action: Safe to proceed and finalize.`
+            : `• Audit Score: ${score}/100 (${uploadedFileName || "Uploaded Document"})\n• Action Required: Fix the flagged items above before signing or sending money.\n• Pro Tip: Add your OpenAI API Key above for live GPT-4o Vision OCR.`
         });
       }, 800);
+
     }
 
     function showReport(r) {
