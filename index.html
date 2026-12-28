@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com"></script>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+<body class="bg-gradient-to-br from-slate-950 via-[#0b132b] to-[#111827] text-slate-100 min-h-screen font-sans">
 
   <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-20">
     <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
@@ -24,7 +24,7 @@
 
   <main class="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
     <div class="lg:col-span-5 space-y-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <div class="bg-slate-900/70 backdrop-blur-xl border border-indigo-500/25 shadow-2xl shadow-indigo-950/50 rounded-2xl p-5 space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-xs font-bold text-indigo-400 uppercase">1. Upload PDF, Photo or Screenshot</h2>
           <button onclick="loadSample()" class="text-xs bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 px-2.5 py-1 rounded-lg">✨ Load Sample</button>
@@ -55,11 +55,11 @@
           <input id="apiKey" type="password" oninput="updateModeBadge()" placeholder="sk-..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
         </div>
 
-        <button onclick="runAudit()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 rounded-xl text-sm shadow-lg transition">🔍 Run Full AI Document Audit</button>
+        <button onclick="runAudit()" class="w-full bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-semibold py-3 rounded-xl text-sm shadow-lg shadow-cyan-500/25 transition">🔍 Run Full AI Document Audit</button>
       </div>
     </div>
 
-    <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col">
+    <div class="lg:col-span-7 bg-slate-900/70 backdrop-blur-xl border border-cyan-500/25 shadow-2xl shadow-cyan-950/40 rounded-2xl p-5 flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b border-slate-800">
         <h2 class="text-xs font-bold text-indigo-400 uppercase">2. AI Compliance & Risk Report</h2>
         <button id="copyBtn" onclick="copyReport()" class="hidden text-xs bg-slate-800 text-slate-200 px-3 py-1 rounded-lg border border-slate-700">📋 Copy Report</button>
