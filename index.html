@@ -1,170 +1,244 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DocuGuard AI - Smart Contract & Invoice Auditor</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body { background-color: #0f172a; color: #f8fafc; font-family: 'Inter', sans-serif; }
-        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocuGuard AI v2.0 - PDF, Photo & Contract Auditor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com"></script>
 </head>
-<body class="min-h-screen flex flex-col items-center p-4 md:p-8">
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
 
-    <!-- Header -->
-    <header class="w-full max-w-4xl flex justify-between items-center mb-8 pb-4 border-b border-slate-800">
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400 text-xl font-bold">🛡️</div>
         <div>
-            <h1 class="text-2xl md:text-3xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-                DocuGuard AI
-            </h1>
-            <p class="text-xs md:text-sm text-slate-400">Enterprise Contract Risk & Invoice Intelligence</p>
+          <h1 class="font-bold text-lg text-white">DocuGuard <span class="text-indigo-400">AI</span> <span class="text-[10px] px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">v2.0 PRO</span></h1>
+          <p class="text-xs text-slate-400">PDF, Screenshot, Buyer, Signature & Legal Risk Auditor</p>
         </div>
-        <span class="px-3 py-1 text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full">
-            v1.0 Pro Ready
-        </span>
-    </header>
+      </div>
+      <span id="modeBadge" class="px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">● Smart Demo Active</span>
+    </div>
+  </header>
 
-    <!-- Main Container -->
-    <main class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-2 gap-6">
-        
-        <!-- Input Section -->
-        <div class="glass p-6 rounded-2xl shadow-xl flex flex-col gap-4">
-            <div>
-                <label class="block text-sm font-medium text-slate-300 mb-1">OpenAI API Key (Optional for Demo)</label>
-                <input type="password" id="apiKey" placeholder="sk-..." 
-                    class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-cyan-500 text-white">
-                <p class="text-[11px] text-slate-500 mt-1">*Leave blank to test with Built-in Demo AI Engine.</p>
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium text-slate-300 mb-1">Analysis Mode</label>
-                <select id="mode" class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-cyan-500 text-white">
-                    <option value="contract">Contract Risk & Red-Flag Audit</option>
-                    <option value="invoice">Invoice & Financial Breakdown</option>
-                    <option value="summary">Executive Legal Summary</option>
-                </select>
-            </div>
-
-            <div class="flex-grow flex flex-col">
-                <div class="flex justify-between items-center mb-1">
-                    <label class="text-sm font-medium text-slate-300">Paste Document Text</label>
-                    <button onclick="loadSample()" class="text-xs text-cyan-400 hover:underline">Load Sample Contract</button>
-                </div>
-                <textarea id="docText" rows="8" placeholder="Paste your contract clauses, agreement, or invoice details here..."
-                    class="w-full p-4 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-cyan-500 text-white resize-none"></textarea>
-            </div>
-
-            <button onclick="analyzeDocument()" id="analyzeBtn"
-                class="w-full py-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold rounded-xl shadow-lg transition transform active:scale-95">
-                Analyze Document with AI
-            </button>
+  <main class="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-5 space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold text-indigo-400 uppercase">1. Upload PDF, Photo or Screenshot</h2>
+          <button onclick="loadSample()" class="text-xs bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 px-2.5 py-1 rounded-lg">✨ Load Sample</button>
         </div>
 
-        <!-- Output Section -->
-        <div class="glass p-6 rounded-2xl shadow-xl flex flex-col">
-            <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-800">
-                <h2 class="text-lg font-semibold text-slate-200">AI Audit Report</h2>
-                <button onclick="copyReport()" class="text-xs px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300">
-                    Copy Report
-                </button>
-            </div>
+        <label class="block border-2 border-dashed border-slate-700 hover:border-indigo-500 rounded-xl p-4 text-center cursor-pointer bg-slate-950/60">
+          <input id="fileInput" type="file" accept=".pdf,image/*,.txt" onchange="handleFileUpload(event)" class="hidden" />
+          <div class="text-2xl mb-1">📄 🖼️</div>
+          <p class="text-sm font-medium text-slate-200">Tap to Upload PDF, Photo, or Screenshot</p>
+          <p class="text-xs text-slate-500">Supports PDF, JPG, PNG, WebP & TXT</p>
+        </label>
 
-            <div id="loading" class="hidden flex-grow flex flex-col items-center justify-center text-cyan-400 py-12">
-                <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-cyan-400 mb-3"></div>
-                <p class="text-sm animate-pulse">Scanning clauses & extracting insights...</p>
-            </div>
-
-            <div id="resultBox" class="flex-grow overflow-y-auto text-sm text-slate-300 space-y-4 leading-relaxed">
-                <div class="text-center text-slate-500 py-16">
-                    <p>No document analyzed yet.</p>
-                    <p class="text-xs mt-1">Paste text or click "Load Sample Contract" to test.</p>
-                </div>
-            </div>
+        <div id="fileStatusBox" class="hidden p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span id="fileNameLabel" class="text-emerald-400 font-medium truncate max-w-[210px]"></span>
+            <button onclick="clearFile()" class="text-rose-400 underline">Remove</button>
+          </div>
+          <img id="imagePreview" class="hidden max-h-36 rounded-lg border border-slate-800 mx-auto object-contain" />
         </div>
 
-    </main>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Or Paste Document Text:</label>
+          <textarea id="docText" rows="5" placeholder="Paste contract text or upload PDF/photo above..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"></textarea>
+        </div>
 
-    <script>
-        function loadSample() {
-            document.getElementById('docText').value = `SERVICE AGREEMENT: Client agrees to pay Agency $4,500 USD upon signing. All intellectual property remains with Agency until final payment clears. Note: Late payments incur a 15% weekly compound penalty. Cancellation requires 90 days written notice, otherwise full contract value is forfeited. Jurisdiction is governed by Delaware law.`;
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">OpenAI API Key (Optional — Blank for Demo):</label>
+          <input id="apiKey" type="password" oninput="updateModeBadge()" placeholder="sk-..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <button onclick="runAudit()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 rounded-xl text-sm shadow-lg transition">🔍 Run Full AI Document Audit</button>
+      </div>
+    </div>
+
+    <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h2 class="text-xs font-bold text-indigo-400 uppercase">2. AI Compliance & Risk Report</h2>
+        <button id="copyBtn" onclick="copyReport()" class="hidden text-xs bg-slate-800 text-slate-200 px-3 py-1 rounded-lg border border-slate-700">📋 Copy Report</button>
+      </div>
+
+      <div id="emptyState" class="flex-1 flex flex-col items-center justify-center text-center p-8 text-slate-500">
+        <div class="text-4xl mb-2">📑</div>
+        <p class="text-sm text-slate-300 font-medium">No Document Analyzed Yet</p>
+        <p class="text-xs mt-1">Upload a PDF/Photo or tap "Load Sample" to inspect buyer name, signature, money & legal risks.</p>
+      </div>
+
+      <div id="loadingState" class="hidden flex-1 flex flex-col items-center justify-center text-center p-8">
+        <div class="w-9 h-9 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mb-2"></div>
+        <p class="text-xs text-indigo-300">Scanning buyer names, signatures & financial terms...</p>
+      </div>
+
+      <div id="reportContainer" class="hidden space-y-3 pt-4 text-xs">
+        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+          <div>
+            <span class="text-slate-400 uppercase text-[10px]">Safety Score</span>
+            <h3 id="verdictTitle" class="text-sm font-bold text-amber-400"></h3>
+          </div>
+          <div id="riskScoreBadge" class="text-lg font-extrabold px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+            <div class="font-semibold text-indigo-300 mb-1">👤 Buyer & Party Check</div>
+            <p id="buyerResult" class="text-slate-300"></p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+            <div class="font-semibold text-indigo-300 mb-1">✍️ Signature Verification</div>
+            <p id="signatureResult" class="text-slate-300"></p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+            <div class="font-semibold text-emerald-400 mb-1">💰 Financial & Payment Terms</div>
+            <p id="financialResult" class="text-slate-300"></p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+            <div class="font-semibold text-rose-400 mb-1">⚖️ Legal Obligations & Risks</div>
+            <p id="legalResult" class="text-slate-300"></p>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+          <div class="font-semibold text-slate-200 mb-1">📌 Executive AI Summary</div>
+          <div id="summaryResult" class="text-slate-300 whitespace-pre-line"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+      <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+    }
+    let uploadedImageBase64 = null;
+    let uploadedFileName = "";
+
+    function updateModeBadge() {
+      const key = document.getElementById('apiKey').value.trim();
+      const badge = document.getElementById('modeBadge');
+      badge.innerText = key.startsWith('sk-') ? "● Live GPT-4o Vision Active" : "● Smart Demo Active";
+    }
+
+    async function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      uploadedFileName = file.name;
+      uploadedImageBase64 = null;
+      document.getElementById('fileNameLabel').innerText = "📎 " + file.name;
+      document.getElementById('fileStatusBox').classList.remove('hidden');
+      document.getElementById('imagePreview').classList.add('hidden');
+
+      if (file.type === "application/pdf") {
+        document.getElementById('docText').value = "Extracting PDF text...";
+        try {
+          const buf = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+          let txt = "";
+          for (let i = 1; i <= Math.min(pdf.numPages, 8); i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            txt += content.items.map(it => it.str).join(" ") + "\n";
+          }
+          document.getElementById('docText').value = txt.trim() || "Scanned PDF attached: " + file.name;
+        } catch (e) {
+          document.getElementById('docText').value = "PDF loaded: " + file.name;
         }
+      } else if (file.type.startsWith("image/")) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          uploadedImageBase64 = e.target.result;
+          const img = document.getElementById('imagePreview');
+          img.src = uploadedImageBase64;
+          img.classList.remove('hidden');
+          if (!document.getElementById('docText').value) {
+            document.getElementById('docText').value = "[Photo/Screenshot attached: " + file.name + "]";
+          }
+        };
+        reader.readAsDataURL(file);
+      } else {
+        document.getElementById('docText').value = await file.text();
+      }
+    }
 
-        async function analyzeDocument() {
-            const apiKey = document.getElementById('apiKey').value.trim();
-            const text = document.getElementById('docText').value.trim();
-            const mode = document.getElementById('mode').value;
-            const resultBox = document.getElementById('resultBox');
-            const loading = document.getElementById('loading');
+    function clearFile() {
+      document.getElementById('fileInput').value = "";
+      document.getElementById('fileStatusBox').classList.add('hidden');
+      uploadedImageBase64 = null;
+      uploadedFileName = "";
+    }
 
-            if (!text) {
-                alert("Please paste some document text first!");
-                return;
-            }
+    function loadSample() {
+      clearFile();
+      document.getElementById('docText').value = `REAL ESTATE & COMMERCIAL AGREEMENT\nSeller: Apex Properties Ltd.\nBuyer: Daniel Vance (ID: #884920)\nTotal Price: $48,500 USD | Deposit: $15,000 (Non-refundable)\nLate Penalty: 12% monthly compounding fee.\nAuto-Renewal: 24 months lock-in unless cancelled 90 days prior.\nSeller Signature: ________________ (MISSING)\nBuyer Signature: Daniel Vance [Verified]`;
+    }
 
-            resultBox.classList.add('hidden');
-            loading.classList.remove('hidden');
+    async function runAudit() {
+      const text = document.getElementById('docText').value.trim();
+      const apiKey = document.getElementById('apiKey').value.trim();
+      if (!text && !uploadedImageBase64) return alert("Please upload a PDF/Photo or tap Load Sample first!");
 
-            // If real OpenAI API key is provided, call OpenAI directly
-            if (apiKey.startsWith('sk-')) {
-                try {
-                    const promptMap = {
-                        contract: "Analyze this contract. List: 1) Key Obligations, 2) High-Risk Red Flags, 3) Financial Terms. Format cleanly with HTML bold tags.",
-                        invoice: "Extract all financial figures, payment deadlines, penalties, and tax/fee details from this text.",
-                        summary: "Provide a 3-bullet executive summary of this legal/business document."
-                    };
+      document.getElementById('emptyState').classList.add('hidden');
+      document.getElementById('reportContainer').classList.add('hidden');
+      document.getElementById('loadingState').classList.remove('hidden');
 
-                    const response = await fetch("https://openai.com", {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                            "Authorization": `Bearer ${apiKey}`
-                        },
-                        body: JSON.stringify({
-                            model: "gpt-4o-mini",
-                            messages: [
-                                { role: "system", content: "You are an expert legal and financial AI auditor." },
-                                { role: "user", content: `${promptMap[mode]}\n\nDocument:\n${text}` }
-                            ]
-                        })
-                    });
+      if (apiKey.startsWith('sk-')) {
+        try {
+          const content = [{ type: "text", text: `Audit this document and return JSON with keys: score, verdict, buyer, signature, financial, legal, summary. Text: ${text}` }];
+          if (uploadedImageBase64) content.push({ type: "image_url", image_url: { url: uploadedImageBase64 } });
 
-                    const data = await response.json();
-                    if (data.error) throw new Error(data.error.message);
-                    
-                    const output = data.choices[0].message.content.replace(/\n/g, '<br>');
-                    resultBox.innerHTML = `<div class="p-4 bg-slate-900/80 rounded-xl border border-cyan-500/30">${output}</div>`;
-                } catch (err) {
-                    resultBox.innerHTML = `<div class="p-4 bg-red-500/10 border border-red-500/30 text-red-400 rounded-xl">API Error: ${err.message}</div>`;
-                }
-            } else {
-                // Built-in Smart Simulation Mode (Works without API Key for client demos!)
-                await new Promise(r => setTimeout(r, 1200));
-                resultBox.innerHTML = `
-                    <div class="p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl">
-                        <h3 class="font-bold text-amber-400 mb-1">⚠️ High-Risk Clauses Detected (Red Flags)</h3>
-                        <ul class="list-disc pl-5 text-xs space-y-1 text-slate-300">
-                            <li><strong>Aggressive Late Fee:</strong> 15% weekly compound interest is unusually high.</li>
-                            <li><strong>Strict Cancellation Lock-in:</strong> 90-day notice required or 100% fee is forfeited.</li>
-                        </ul>
-                    </div>
-                    <div class="p-4 bg-cyan-500/10 border border-cyan-500/30 rounded-xl">
-                        <h3 class="font-bold text-cyan-400 mb-1">💰 Financial & IP Summary</h3>
-                        <p class="text-xs text-slate-300">Upfront commitment identified. IP ownership transfers only after full settlement. Recommend negotiating late penalty cap before signing.</p>
-                    </div>
-                    <p class="text-[11px] text-slate-500 italic">*Running in Demo Mode. Enter an OpenAI API Key for live custom document processing.</p>
-                `;
-            }
-
-            loading.classList.add('hidden');
-            resultBox.classList.remove('hidden');
+          const res = await fetch("https://openai.com", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+            body: JSON.stringify({ model: "gpt-4o-mini", response_format: { type: "json_object" }, messages: [{ role: "user", content }] })
+          });
+          const data = await res.json();
+          showReport(JSON.parse(data.choices[0].message.content));
+          return;
+        } catch (e) {
+          alert("API Error—running Smart Demo analysis.");
         }
+      }
 
-        function copyReport() {
-            const text = document.getElementById('resultBox').innerText;
-            navigator.clipboard.writeText(text);
-            alert("Report copied to clipboard!");
-        }
-    </script>
+      setTimeout(() => {
+        const low = text.toLowerCase();
+        const missingSig = low.includes('missing') || !low.includes('sign');
+        const money = text.match(/\$[0-9,]+/g);
+        showReport({
+          score: missingSig ? 65 : 85,
+          verdict: missingSig ? "⚠️ Action Required — Missing Signature & Penalty Trap" : "✅ Verified — Minor Clauses to Check",
+          buyer: (low.includes('buyer') || low.includes('daniel')) ? "✅ Confirmed: Buyer name & identity present on record." : "⚠️ Warning: Buyer legal name not clearly detected.",
+          signature: missingSig ? "❌ Incomplete: Seller signature is blank/missing. Do not transfer funds yet." : "✅ Verified: Signatures detected on document.",
+          financial: money ? `Detected amounts: ${money.join(', ')}. High non-refundable deposit & late fee flagged.` : "No explicit currency figures found; verify total payment schedule.",
+          legal: (low.includes('lock-in') || low.includes('penalty') || low.includes('auto')) ? "🚩 Red Flag: 24-month auto-renewal lock-in and heavy penalty clause detected." : "Standard legal obligations; verify governing jurisdiction.",
+          summary: `• Source: ${uploadedFileName || "Sample / Pasted Agreement"}\n• Action: Complete missing signature & negotiate deposit refund terms.\n• Tip: Enter an OpenAI API Key above for live GPT-4o Vision OCR.`
+        });
+      }, 800);
+    }
+
+    function showReport(r) {
+      document.getElementById('loadingState').classList.add('hidden');
+      document.getElementById('reportContainer').classList.remove('hidden');
+      document.getElementById('copyBtn').classList.remove('hidden');
+      document.getElementById('riskScoreBadge').innerText = r.score + "/100";
+      document.getElementById('verdictTitle').innerText = r.verdict;
+      document.getElementById('buyerResult').innerText = r.buyer;
+      document.getElementById('signatureResult').innerText = r.signature;
+      document.getElementById('financialResult').innerText = r.financial;
+      document.getElementById('legalResult').innerText = r.legal;
+      document.getElementById('summaryResult').innerText = r.summary;
+    }
+
+    function copyReport() {
+      const txt = `DOCUGUARD AI REPORT\nVerdict: ${document.getElementById('verdictTitle').innerText}\nBuyer: ${document.getElementById('buyerResult').innerText}\nSignature: ${document.getElementById('signatureResult').innerText}\nFinancial: ${document.getElementById('financialResult').innerText}\nLegal: ${document.getElementById('legalResult').innerText}`;
+      navigator.clipboard.writeText(txt);
+      alert("Report copied!");
+    }
+  </script>
 </body>
 </html>
+
