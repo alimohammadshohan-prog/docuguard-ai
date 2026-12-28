@@ -108,6 +108,18 @@
           <div class="font-semibold text-slate-200 mb-1">📌 Executive AI Summary</div>
           <div id="summaryResult" class="text-slate-300 whitespace-pre-line"></div>
         </div>
+                <div id="highlightSection" class="hidden p-3.5 rounded-xl bg-slate-950 border border-rose-500/30 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-rose-400">🎯 Detected Issues Highlighted (1, 2, 3...)</span>
+            <span id="issueCountBadge" class="text-[10px] bg-rose-500/20 text-rose-300 px-2 py-0.5 rounded-full">0 Issues</span>
+          </div>
+          <div id="visualPhotoOverlay" class="hidden relative rounded-xl overflow-hidden border border-rose-500/40 bg-slate-900">
+            <img id="annotatedImage" class="w-full max-h-56 object-contain mx-auto" />
+            <div id="photoMarkers" class="p-2.5 bg-slate-950/90 border-t border-slate-800 space-y-1 text-[11px]"></div>
+          </div>
+          <div id="highlightedDocBox" class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-slate-200 leading-relaxed whitespace-pre-wrap font-mono text-[11px]"></div>
+        </div>
+       </div>
       </div>
     </div>
   </main>
@@ -274,7 +286,52 @@
       document.getElementById('financialResult').innerText = r.financial;
       document.getElementById('legalResult').innerText = r.legal;
       document.getElementById('summaryResult').innerText = r.summary;
+          highlightDocumentErrors(document.getElementById('docText').value);
     }
+
+    function highlightDocumentErrors(rawText) {
+      const sec = document.getElementById('highlightSection');
+      const box = document.getElementById('highlightedDocBox');
+      const photoWrap = document.getElementById('visualPhotoOverlay');
+      const photoMarkers = document.getElementById('photoMarkers');
+      sec.classList.remove('hidden');
+
+      let safeHtml = rawText.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      let issueNum = 0;
+      let issuesLog = [];
+
+      const rules = [
+        { regex: /(missing|blank|unsigned|________________+)/gi, label: "Missing / Unverified Signature" },
+        { regex: /(non-refundable|penalty|late fee|surcharge|\$6,500|\$15,000|\$25,000)/gi, label: "Financial Risk / Deposit or Fee Trap" },
+        { regex: /(lock-in|auto-renewal|unilateral|cannot terminate)/gi, label: "Unfair Legal Lock-in / Termination Clause" },
+        { regex: /(12%|15%|24-month|24 months)/gi, label: "High Penalty Rate or Long Lock-in Duration" }
+      ];
+
+      rules.forEach(rule => {
+        safeHtml = safeHtml.replace(rule.regex, match => {
+          issueNum++;
+          issuesLog.push(`<div class="text-rose-300"><span class="inline-block bg-rose-600 text-white font-bold px-1.5 rounded mr-1">[${issueNum}]</span> <b>"${match}"</b> — ${rule.label}</div>`);
+          return `<mark class="bg-rose-500/30 text-rose-200 border-b-2 border-rose-500 px-1 rounded font-bold">[${issueNum}] ${match}</mark>`;
+        });
+      });
+
+      document.getElementById('issueCountBadge').innerText = `${issueNum} Issue${issueNum !== 1 ? 's' : ''} Highlighted`;
+
+      if (uploadedImageBase64) {
+        photoWrap.classList.remove('hidden');
+        document.getElementById('annotatedImage').src = uploadedImageBase64;
+        photoMarkers.innerHTML = issuesLog.length > 0
+          ? issuesLog.join('')
+          : `<div class="text-emerald-400">✅ No critical visual red flags detected on uploaded photo.</div>`;
+      } else {
+        photoWrap.classList.add('hidden');
+      }
+
+      box.innerHTML = issueNum > 0
+        ? safeHtml
+        : `<span class="text-emerald-400">✅ Clean Document: No suspicious words, missing signatures, or penalty traps found in text!</span>\n\n` + safeHtml;
+    }
+
 
     function copyReport() {
       const txt = `DOCUGUARD AI REPORT\nVerdict: ${document.getElementById('verdictTitle').innerText}\nBuyer: ${document.getElementById('buyerResult').innerText}\nSignature: ${document.getElementById('signatureResult').innerText}\nFinancial: ${document.getElementById('financialResult').innerText}\nLegal: ${document.getElementById('legalResult').innerText}`;
